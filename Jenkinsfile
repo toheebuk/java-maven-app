@@ -1,6 +1,7 @@
+@libarary ('jenkins-shared-library')
 def gv
 
-pipeline {   
+pipeline {
     agent any
     tools {
         maven 'Maven'
@@ -13,28 +14,24 @@ pipeline {
                 }
             }
         }
+    }
 
         stage("build jar") {
             steps {
                 script{
-                    gv.buildJar()
+                    buildJar()
 
                 }
             }
         }
         stage("build image") {
             steps {
-                script{
-                    gv.buildImage()
-                }
+            script{
+                buildImage()
             }
         }
-        stage("deploy") {
-            steps {
-                script{
-                    gv.deployApp()
-                }
-            }
-        }               
     }
-} 
+        }
+
+
+
