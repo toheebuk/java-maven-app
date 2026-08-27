@@ -29,11 +29,7 @@ pipeline {
                     buildimage()
                 }
             }
-        }
 
-
-                }
-            }
         }
     }
 }
