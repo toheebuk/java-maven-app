@@ -1,29 +1,42 @@
 @Library('jenkins-shared-library@main') _
 
+def gv
+
 pipeline {
     agent any
-
     tools {
-        maven 'maven:3.9'
+        maven 'Maven'
     }
-
     stages {
-
         stage("init") {
             steps {
-                echo "Pipeline started"
+                script {
+                    gv = load "script.groovy"
+                }
             }
         }
-
         stage("build jar") {
             steps {
-                buildApp()
+                script {
+                    buildJar()
+
+                }
             }
         }
 
         stage("build image") {
             steps {
-                buildImage()
+                script {
+                    buildImage()
+                }
+            }
+        }
+
+        stage("deploy") {
+            steps {
+                script {
+                     deployApp()
+                }
             }
         }
     }
