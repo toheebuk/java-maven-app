@@ -26,7 +26,7 @@ pipeline {
         stage("build image") {
             steps {
                 script {
-                    buildimage()
+                    buildimage'toheebuk/demo-app:jma-4.0'
                 }
             }
 
