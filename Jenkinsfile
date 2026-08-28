@@ -23,10 +23,12 @@ pipeline {
             }
         }
 
-        stage("build image") {
+        stage("build and push image") {
             steps {
                 script {
                     buildimage 'toheebuk/demo-app:jma-4.0'
+                    dockerLogin()
+                    dockerPush 'toheebuk/demo-app:jma-4.0'
                 }
             }
 
