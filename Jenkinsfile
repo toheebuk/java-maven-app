@@ -1,4 +1,8 @@
-@Library('jenkins-shared-library@main') _
+library identifier: ('jenkins-shared-library@main'), retriever: modernSCM(
+    [$class: 'GitSCMSource',
+    remote: 'https://gitlab.com/toheebuk/jenkins-shared-library.git',
+    credentialsid: 'withsharedtoken'
+    ])
 def gv
 
 pipeline {
