@@ -1,7 +1,7 @@
-library identifier: ('jenkins-shared-library@main'), retriever: modernSCM(
+library identifier: ('jenkins-shared-library@main') _ , retriever: modernSCM(
     [$class: 'GitSCMSource',
     remote: 'https://gitlab.com/toheebuk/jenkins-shared-library.git',
-    credentialsid: 'withsharedtoken'
+    credentialsId: 'withsharedtoken'
     ])
 def gv
 
