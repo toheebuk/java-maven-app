@@ -35,10 +35,7 @@ pipeline {
             steps {
                 script {
                     echo 'building image'
-                    withCredentials([usernamePassword(credentialsId: 'docker-credentials', passwordVariable: 'PASSWORD', usernameVariable: 'USERNAME')])
-                    sh "docker build -t toheebuk/demo-app:${IMAGE_NAME} ."
-                    sh 'echo "$PASSWORD" | docker login -u "$USERNAME" --password-stdin'
-                    sh "docker push toheebuk/demo-app:${IMAGE_NAME}"
+                    withCredentials([usernamePassword(credentialsId: 'docker-credentials', passwordVariable: 'PASSWORD', usernameVariable: 'USERNAME')]) { sh "docker build -t toheebuk/demo-app:${IMAGE_NAME} ."; sh 'echo "$PASSWORD" | docker login -u "$USERNAME" --password-stdin'; sh "docker push toheebuk/demo-app:${IMAGE_NAME}" }
 
                 }
             }
