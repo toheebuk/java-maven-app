@@ -22,24 +22,47 @@ pipeline {
                 }
             }
         }
-        stage("build jar") {
+        stage("increment version") {
             steps {
-                script {
-                    buildJar()
-
+                script{
+                    echo
+                    'incrementing app version...'
+                    sh 'mvn build-helper:parse-version versions:set \
+                        -DnewVersion=\\\${parsedVersion.majorVersion}.\\\${parsedVersion.minorVersion}.\\\${parsedVersion.IncrementalVersion} \
+                        versions:commit'
+                    def matcher = readFile('pom.xml') =~ '<version>(.+)</version>'
+                    def version = matcher = [0][1]
+                    env.IMAGE_NAME = "$version-$BUILD_NUMBER"
                 }
             }
         }
 
-        stage("build and push image") {
+        stage("build app") {
             steps {
                 script {
-                    buildimage 'toheebuk/demo-app:jma-4.0'
-                    dockerLogin()
-                    dockerPush 'toheebuk/demo-app:jma-4.0'
+                    echo 'building the image'
+                    sh 'mvn clean package'
                 }
             }
+        }
 
+        stage ("build image") {
+            steps {
+                script {
+                    echo 'building image'
+                    withCredentials([usernamePassword(credentialsId: 'docker-credentials', passwordVariable: 'PASSWORD', usernameVariable: 'USERNAME')])
+                    sh "docker build -t toheebuk/demo-app:${IMAGE_NAME}"
+                        sh 'echo "$PASSWORD" | docker login -u "$USERNAME" --password-stdin'
+                        sh "docker push toheebuk/demo-app:${IMAGE_NAME}"
+
+
+
+                    }
+
+                }
+            }
         }
     }
-}
+
+
+
