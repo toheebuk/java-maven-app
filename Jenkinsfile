@@ -1,4 +1,13 @@
 
+library(
+    identifier: 'jenkins-shared-library@main',
+    retriever: modernSCM(
+        [$class: 'GitSCMSource',
+            remote: 'https://gitlab.com/toheebuk/jenkins-shared-library.git',
+            credentialsId: 'withsharedtoken']
+    )
+)
+
 def gv
 
 pipeline {
@@ -6,56 +15,32 @@ pipeline {
     tools {
         maven 'maven:3.9'
     }
-
-    stages{
-        stage ("increment version") {
+    stages {
+        stage("init") {
             steps {
                 script {
-                    echo 'incrementing app version...'
-                    sh 'mvn build-helper:parse-version versions:set \
-                        -DnewVersion=\\\${parsedVersion.majorVersion}.\\\${parsedVersion.minorVersion}.\\\${parsedVersion.nextIncrementalVersion} \
-                        versions:commit'
-                    def matcher = readFile('pom.xml') =~ '<version>(.+)</version>'
-                    def version = matcher = [0][1]
-                    env.IMAGE_NAME = "$version-$BUILD_NUMBER"
+                    gv = load "script.groovy"
                 }
             }
         }
-        stage ("deploying the app") {
-        steps{
-                script{
-                    echo 'deploying the application'
-                }
-
-            }
-        }
-
-        stage("build app") {
+        stage("build jar") {
             steps {
                 script {
-                    echo 'building the image'
-                    sh 'mvn clean package'
+                    buildJar()
+
                 }
             }
         }
 
-        stage("build image") {
+        stage("build and push image") {
             steps {
                 script {
-                    echo 'building image'
-                    withCredentials([usernamePassword(credentialsId: 'docker-credentials', passwordVariable: 'PASSWORD', usernameVariable: 'USERNAME')]) { sh "docker build -t toheebuk/demo-app:${IMAGE_NAME} ."; sh 'echo "$PASSWORD" | docker login -u "$USERNAME" --password-stdin'; sh "docker push toheebuk/demo-app:${IMAGE_NAME}" }
-
-
-
-                        }
-                    }
-
+                    buildimage 'toheebuk/demo-app:jma-4.0'
+                    dockerLogin()
+                    dockerPush 'toheebuk/demo-app:jma-4.0'
                 }
             }
+
         }
-
-
-
-
-
-
+    }
+}
